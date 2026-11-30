@@ -33,8 +33,7 @@ export const floorOperation: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['floor'] } },
 	options: [
-		// eslint-disable-next-line n8n-nodes-base/node-param-option-name-wrong-for-get-many
-		{ name: 'List', value: 'getAll', action: 'Get many floors' },
+		{ name: 'Get Many', value: 'getAll', action: 'Get many floors' },
 		{ name: 'Get', value: 'getById', action: 'Get a floor' },
 		{ name: 'Historical Values', value: 'getHistorical', action: 'Get floor history' },
 	],

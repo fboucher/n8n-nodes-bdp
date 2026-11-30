@@ -369,7 +369,7 @@ test('Building operations are presented as distinct List, Get, and Historical Va
 	assert.deepEqual(
 		operations.options.map(({ name, value }) => ({ name, value })),
 		[
-			{ name: 'List', value: 'getAll' },
+			{ name: 'Get Many', value: 'getAll' },
 			{ name: 'Get', value: 'getById' },
 			{ name: 'Historical Values', value: 'getHistorical' },
 		],

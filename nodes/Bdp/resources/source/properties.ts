@@ -19,8 +19,7 @@ export const sourceOperation: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['source'] } },
 	options: [
-		// eslint-disable-next-line n8n-nodes-base/node-param-option-name-wrong-for-get-many
-		{ name: 'List', value: 'getAll', action: 'Get many sources' },
+		{ name: 'Get Many', value: 'getAll', action: 'Get many sources' },
 		{ name: 'Get', value: 'getById', action: 'Get a source' },
 		{ name: 'Run On Demand', value: 'runOnDemand', action: 'Run an on demand command on a source' },
 	],

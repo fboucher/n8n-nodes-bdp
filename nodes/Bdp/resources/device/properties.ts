@@ -142,8 +142,7 @@ export const deviceOperation: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['device'] } },
 	options: [
-		// eslint-disable-next-line n8n-nodes-base/node-param-option-name-wrong-for-get-many
-		{ name: 'List', value: 'getAll', action: 'Get many devices' },
+		{ name: 'Get Many', value: 'getAll', action: 'Get many devices' },
 		{ name: 'Get', value: 'getById', action: 'Get a device' },
 		{ name: 'Historical Values', value: 'getHistorical', action: 'Get device history' },
 	],

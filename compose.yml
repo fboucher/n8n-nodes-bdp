@@ -7,7 +7,6 @@ services:
       - '127.0.0.1:${BDP_N8N_PORT:-5678}:5678'
     environment:
       N8N_CUSTOM_EXTENSIONS: /opt/n8n-bdp
-      NODE_PATH: /opt/bdp-deps/node_modules
       N8N_SECURE_COOKIE: 'false'
       N8N_DIAGNOSTICS_ENABLED: 'false'
       N8N_VERSION_NOTIFICATIONS_ENABLED: 'false'
@@ -18,12 +17,6 @@ services:
       - type: bind
         source: ./dist
         target: /opt/n8n-bdp
-        read_only: true
-        bind:
-          create_host_path: false
-      - type: bind
-        source: ./node_modules/graphql
-        target: /opt/bdp-deps/node_modules/graphql
         read_only: true
         bind:
           create_host_path: false

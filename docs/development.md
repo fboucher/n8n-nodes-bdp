@@ -36,6 +36,9 @@ npm install
 npm run dev
 ```
 
+For the Docker Compose setup or a package build, use `npm run build` after changes.
+`npm run build:watch` runs TypeScript alone and does not produce the bundled GraphQL helper.
+
 ## Checks
 
 ```sh
@@ -50,9 +53,9 @@ npm run test:docker
 
 ## Packaging and release
 
-The package archive contains compiled node/credential code, theme assets, public documentation, and synthetic workflows; npm installs the GraphQL parser alongside it. Private `.local/` documentation, schemas, credentials, development inputs, and customer data are excluded from both Git and the archive.
+The package archive contains compiled node/credential code, the bundled GraphQL parser and its license notice, theme assets, public documentation, and synthetic workflows. Private `.local/` documentation, schemas, credentials, development inputs, and customer data are excluded from both Git and the archive.
 
-Self-hosted lint configuration intentionally disables Cloud-only dependency restrictions, not parser validation or TypeScript strictness.
+The project lint configuration targets self-hosted n8n. The n8n community-package scanner performs additional checks for verified nodes.
 
 Publication goes through `npm run release` and the tag-triggered GitHub Actions workflow after maintainer approval. The npm package name is a proposed identity; maintainers must approve the package owner and publishing configuration before the first release.
 

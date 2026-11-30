@@ -14,17 +14,17 @@ To try the node locally without installing the npm package, use the [Docker Comp
 
 ## What you can do
 
-| Resource                       | Available operations                                       |
-| ------------------------------ | ---------------------------------------------------------- |
-| Organization, Site             | List, Get                                                  |
-| Building, Floor, Space, Device | List, Get, Historical Values                               |
-| Measurement Point              | List, Get, Historical Values, Update                       |
-| Device Group                   | List, Get, Historical Values, Get On Demand, Set On Demand |
-| Source                         | List, Get, Run On Demand                                   |
-| Dataset                        | List, Get, Create, Update, Delete                          |
-| Event Hub                      | List, Get, Update                                          |
-| Telemetry                      | Send                                                       |
-| GraphQL                        | Execute Query (read-only)                                  |
+| Resource                       | Available operations                                           |
+| ------------------------------ | -------------------------------------------------------------- |
+| Organization, Site             | Get Many, Get                                                  |
+| Building, Floor, Space, Device | Get Many, Get, Historical Values                               |
+| Measurement Point              | Get Many, Get, Historical Values, Update                       |
+| Device Group                   | Get Many, Get, Historical Values, Get On Demand, Set On Demand |
+| Source                         | Get Many, Get, Run On Demand                                   |
+| Dataset                        | Get Many, Get, Create, Update, Delete                          |
+| Event Hub                      | Get Many, Get, Update                                          |
+| Telemetry                      | Send                                                           |
+| GraphQL                        | Execute Query (read-only)                                      |
 
 Most operations only read data. The specific write operations are listed in the [REST operations guide](docs/operations.md#write-operations); GraphQL queries are read-only. See the guides for operation details, inputs, and behavior.
 
@@ -38,7 +38,7 @@ Import an [example workflow](examples/README.md) to list buildings, floors, and 
 
 ## Compatibility
 
-- Self-hosted n8n only; tested with n8n **2.44.4**. Not eligible for n8n Cloud because the node uses the `graphql` runtime dependency.
+- Tested with self-hosted n8n **2.44.4**. n8n Cloud eligibility is not yet confirmed.
 - Runtime: Node.js 22 or later. Development and build tooling requires Node.js 24 or later.
 
 ## Documentation

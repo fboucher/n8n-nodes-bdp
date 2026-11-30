@@ -56,8 +56,7 @@ export const siteOperation: INodeProperties = {
 	displayOptions: { show: { resource: ['site'] } },
 	options: [
 		// Keep the familiar List label while retaining the getAll operation ID.
-		// eslint-disable-next-line n8n-nodes-base/node-param-option-name-wrong-for-get-many
-		{ name: 'List', value: 'getAll', action: 'Get many sites' },
+		{ name: 'Get Many', value: 'getAll', action: 'Get many sites' },
 		{ name: 'Get', value: 'getById', action: 'Get a site' },
 	],
 	default: 'getAll',

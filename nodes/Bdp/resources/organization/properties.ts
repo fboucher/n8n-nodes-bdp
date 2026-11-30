@@ -23,8 +23,7 @@ export const organizationOperation: INodeProperties = {
 	displayOptions: { show: { resource: ['organization'] } },
 	options: [
 		// Keep the familiar List label while retaining the getAll operation ID.
-		// eslint-disable-next-line n8n-nodes-base/node-param-option-name-wrong-for-get-many
-		{ name: 'List', value: 'getAll', action: 'Get many organizations' },
+		{ name: 'Get Many', value: 'getAll', action: 'Get many organizations' },
 		{ name: 'Get', value: 'getById', action: 'Get an organization' },
 	],
 	default: 'getAll',

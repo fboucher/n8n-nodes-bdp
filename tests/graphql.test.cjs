@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const { readFileSync } = require('node:fs');
 const test = require('node:test');
 const {
 	prepareGraphqlRequest,
@@ -21,6 +23,30 @@ query Second($take: Int!, $skip: Int!) {
 }
 fragment Identity on Building { id }
 `;
+
+test('bundles GraphQL.js into the runtime helper', () => {
+	const bundle = readFileSync(require.resolve('../dist/nodes/Bdp/shared/graphql.js'), 'utf8');
+	assert.doesNotMatch(bundle, /\brequire\(["']graphql["']\)/);
+	assert.doesNotMatch(bundle, /\b(?:globalThis|process)\b/);
+	execFileSync(process.execPath, ['-e', `
+		const Module = require('node:module');
+		const originalLoad = Module._load;
+		Module._load = function (request, ...args) {
+			if (request === 'graphql' || request.startsWith('graphql/')) {
+				throw new Error('External graphql must not be loaded');
+			}
+			return originalLoad.call(this, request, ...args);
+		};
+		const { prepareGraphqlRequest } = require('./dist/nodes/Bdp/shared/graphql.js');
+		prepareGraphqlRequest('{ buildings { id } }', {});
+		try {
+			prepareGraphqlRequest('mutation { change }', {});
+			throw new Error('Mutation was not rejected');
+		} catch (error) {
+			if (!/Only read-only queries/.test(error.message)) throw error;
+		}
+	`], { cwd: require('node:path').resolve(__dirname, '..') });
+});
 
 function contextFor(
 	handler,
