@@ -3,12 +3,18 @@ const { execFileSync } = require('node:child_process');
 const { readFileSync } = require('node:fs');
 const test = require('node:test');
 const {
-	prepareGraphqlRequest,
-	parseGraphqlResponse,
+	prepareGraphqlRequest: prepareGraphqlRequestImpl,
+	parseGraphqlResponse: parseGraphqlResponseImpl,
 } = require('../dist/nodes/Bdp/shared/graphql.js');
 const { requestBdpGraphql } = require('../dist/nodes/Bdp/shared/transport.js');
 const { Bdp } = require('../dist/nodes/Bdp/Bdp.node.js');
-const { Workflow } = require('n8n-workflow');
+const { NodeOperationError, Workflow } = require('n8n-workflow');
+
+const createTestError = (message) => new Error(message);
+const prepareGraphqlRequest = (query, variables, operationName = '') =>
+	prepareGraphqlRequestImpl(query, variables, operationName, createTestError);
+const parseGraphqlResponse = (body, secrets = []) =>
+	parseGraphqlResponseImpl(body, secrets, createTestError);
 
 const query = `
 # mutation and subscription here are not operations
@@ -38,9 +44,10 @@ test('bundles GraphQL.js into the runtime helper', () => {
 			return originalLoad.call(this, request, ...args);
 		};
 		const { prepareGraphqlRequest } = require('./dist/nodes/Bdp/shared/graphql.js');
-		prepareGraphqlRequest('{ buildings { id } }', {});
+		const createError = message => new Error(message);
+		prepareGraphqlRequest('{ buildings { id } }', {}, '', createError);
 		try {
-			prepareGraphqlRequest('mutation { change }', {});
+			prepareGraphqlRequest('mutation { change }', {}, '', createError);
 			throw new Error('Mutation was not rejected');
 		} catch (error) {
 			if (!/Only read-only queries/.test(error.message)) throw error;
@@ -219,6 +226,32 @@ test('rejects an unknown credential environment before dispatch', async () => {
 		/Choose UAT or Production/,
 	);
 	assert.equal(calls.length, 0);
+});
+
+test('wraps GraphQL validation and response failures as NodeOperationErrors', async () => {
+	const invalidRequest = contextFor(() => {
+		throw new Error('must not dispatch');
+	});
+	await assert.rejects(
+		requestBdpGraphql.call(invalidRequest.context, 'mutation { change }', {}),
+		(error) => {
+			assert.ok(error instanceof NodeOperationError);
+			assert.match(error.message, /Only read-only queries/);
+			return true;
+		},
+	);
+
+	const invalidResponse = contextFor(() => ({
+		body: { data: {}, errors: [{ message: 'Denied' }] },
+	}));
+	await assert.rejects(
+		requestBdpGraphql.call(invalidResponse.context, '{ buildings { id } }', {}),
+		(error) => {
+			assert.ok(error instanceof NodeOperationError);
+			assert.match(error.message, /Denied/);
+			return true;
+		},
+	);
 });
 
 test('preserves empty collections and nullable root fields inside one envelope', () => {

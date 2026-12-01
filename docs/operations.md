@@ -46,7 +46,7 @@ For GraphQL queries, see [GraphQL](graphql.md).
 
 ## Pagination and limits
 
-Building Get Many defaults to **Return All**, so it follows pagination to list all accessible buildings. Turn Return All off to apply its optional Limit (default 100). Organization, Site, and other list and historical operations retain their 100-record Limit default with an explicit **Return All** option.
+Building Get Many defaults to **Return All**, so it follows pagination to list all accessible buildings. Turn Return All off to apply its optional Limit (default 100). Other list and historical operations show a Limit default of 50 for new nodes and an explicit **Return All** option. For compatibility, a missing Limit parameter at execution still uses the historical runtime fallback of 100; saved explicit values are unchanged.
 
 Each API page requests no more than 5,000 records. Results preserve the API's native fields and value types and are returned as individually linked n8n items; empty results produce zero items.
 
@@ -74,7 +74,7 @@ Building **Get Many** supports name, reference ID, metadata, floor count, space 
 
 Importable workflows for scheduled point history and direct building history are in [`examples/`](../examples/README.md).
 
-Floor **Get Many** requires a Building and calls `GET /api/Buildings/{buildingId}/Floors`. It defaults to a 100-record Limit and supports **Return All**. Floor **Get** calls `GET /api/Floors/{floorId}`. Select a Building to search its floors by name, or enter a Floor ID directly without a building. Floor searches always use the currently selected building, including after changing it. The Building selector also supports **Building Search Scope**.
+Floor **Get Many** requires a Building and calls `GET /api/Buildings/{buildingId}/Floors`. New nodes show a 50-record Limit default and support **Return All**; workflows with a missing Limit retain the historical runtime fallback of 100. Floor **Get** calls `GET /api/Floors/{floorId}`. Select a Building to search its floors by name, or enter a Floor ID directly without a building. Floor searches always use the currently selected building, including after changing it. The Building selector also supports **Building Search Scope**.
 
 Space **Get Many** has a **Scope** of In building (`GET /api/Buildings/{buildingId}/Spaces`) or On floor (`GET /api/Floors/{floorId}/Spaces`). Only the selected scope's parent is shown; to search floors by name, also pick a Building, or enter a Floor ID directly. Space **Get** calls `GET /api/Spaces/{spaceId}`; its selector searches the chosen building or floor, and a manual ID needs no parent. Commissioned Status is a constrained option (Any, Commissioned, Decommissioned).
 
@@ -111,7 +111,7 @@ Replaces the numeric `value` of a measurement point. Nothing else can be changed
 
 **Single mode** writes one value per input item: pick the point (From list or By ID, optionally narrowed by a search scope) and enter the value. It sends one `PATCH /api/MeasurementValues/{measurementId}` with `[{"op":"replace","path":"/value","value":<number>}]` and returns `{ measurementId, value, status: "success", statusCode: 204 }`.
 
-**Batch mode** takes one input item per point and sends one `PATCH /api/DeviceGroups/{deviceGroupId}/MeasurementValues` for the device group. Set **Measurement ID** (a UUID) and **Value** (a number) per item; by default they read `$json.measurementId` and `$json.value`. All items must use the same device group, and a point may appear only once. Every ID and value is validated before the first request.
+**Batch mode** takes one input item per point and sends one `PATCH /api/DeviceGroups/{deviceGroupId}/MeasurementValues` for the device group. Set **Measurement ID** (a UUID) and **Value** per item; by default they read `$json.measurementId` and `$json.value`. Value must resolve to a finite number; numeric strings are converted, while empty or nonnumeric values fail validation. All items must use the same device group, and a point may appear only once. Every ID and value is validated before the first request.
 
 Batch output has one item per input item, linked to it, with a `status`:
 
