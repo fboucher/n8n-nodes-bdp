@@ -96,7 +96,8 @@ test('Device Group List, Get and Historical Values are GET-only; on-demand calls
 	assert.ok(calls.every(({ url }) => !/OnDemand/i.test(url)));
 	const operations = new Bdp().description.properties.find(
 		(p) => p.name === 'operation' && p.displayOptions?.show?.resource?.includes('deviceGroup'));
-	assert.deepEqual(operations.options.map(({ value }) => value), ['getAll', 'getById', 'getHistorical', 'getOnDemand', 'setOnDemand']);
+	assert.deepEqual(operations.options.map(({ value }) => value), ['getById', 'getAll', 'getOnDemand', 'getHistorical', 'setOnDemand']);
+	assert.equal(operations.default, 'getAll');
 	for (const operation of ['post', 'delete', 'update']) {
 		const { context: c, calls: rejected } = createContext([{ resource: 'deviceGroup', operation }], []);
 		await assert.rejects(new Bdp().execute.call(c), /not supported/);

@@ -60,4 +60,4 @@ Execution is stateless: requests are not snapshots, checkpoints, managed synchro
 
 ## Parser
 
-The runtime parser is [`graphql` / GraphQL.js](https://github.com/graphql/graphql-js) **16.15.0** (MIT), declared in `dependencies` and installed from npm alongside the package. It is not vendored or bundled. Because of this runtime dependency, the package targets self-hosted n8n and is not eligible for n8n Cloud verification.
+The parser is [`graphql` / GraphQL.js](https://github.com/graphql/graphql-js) **16.15.0** (MIT), bundled into the compiled GraphQL helper at build time. The bundle does not require the `graphql` package at runtime. Its development-mode instance checks are retained without reading environment variables. Whether n8n permits bundled third-party code in verified nodes remains unconfirmed.

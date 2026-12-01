@@ -91,8 +91,7 @@ export const spaceOperation: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['space'] } },
 	options: [
-		// eslint-disable-next-line n8n-nodes-base/node-param-option-name-wrong-for-get-many
-		{ name: 'List', value: 'getAll', action: 'Get many spaces' },
+		{ name: 'Get Many', value: 'getAll', action: 'Get many spaces' },
 		{ name: 'Get', value: 'getById', action: 'Get a space' },
 		{ name: 'Historical Values', value: 'getHistorical', action: 'Get space history' },
 	],
@@ -142,8 +141,7 @@ export const spacePaginationProperties: INodeProperties[] = [
 		name: 'limit',
 		type: 'number',
 		typeOptions: { minValue: 1 },
-		// eslint-disable-next-line n8n-nodes-base/node-param-default-wrong-for-limit
-		default: 100,
+		default: 50,
 		displayOptions: { show: { ...pageShow, returnAll: [false] } },
 		description: 'Max number of results to return',
 	},

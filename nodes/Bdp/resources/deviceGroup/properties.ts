@@ -79,14 +79,11 @@ export const deviceGroupOperation: INodeProperties = {
 	type: 'options',
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['deviceGroup'] } },
-	// Read operations stay first so the existing List default is unchanged.
-	// eslint-disable-next-line n8n-nodes-base/node-param-options-type-unsorted-items
 	options: [
-		// eslint-disable-next-line n8n-nodes-base/node-param-option-name-wrong-for-get-many
-		{ name: 'List', value: 'getAll', action: 'Get many device groups' },
 		{ name: 'Get', value: 'getById', action: 'Get a device group' },
-		{ name: 'Historical Values', value: 'getHistorical', action: 'Get device group history' },
+		{ name: 'Get Many', value: 'getAll', action: 'Get many device groups' },
 		{ name: 'Get On Demand', value: 'getOnDemand', action: 'Read live values from the source system' },
+		{ name: 'Historical Values', value: 'getHistorical', action: 'Get device group history' },
 		{ name: 'Set On Demand', value: 'setOnDemand', action: 'Write values to the source system' },
 	],
 	default: 'getAll',
@@ -149,8 +146,7 @@ export const deviceGroupPaginationProperties: INodeProperties[] = [
 		name: 'limit',
 		type: 'number',
 		typeOptions: { minValue: 1 },
-		// eslint-disable-next-line n8n-nodes-base/node-param-default-wrong-for-limit
-		default: 100,
+		default: 50,
 		displayOptions: { show: { ...pageShow, returnAll: [false] } },
 		description: 'Max number of results to return',
 	},

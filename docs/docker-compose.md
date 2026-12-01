@@ -67,8 +67,8 @@ docker compose up -d --wait
 
 Then open http://localhost:5679. Set the same variable in each new terminal before running Compose commands. The container still uses port 5678 internally. Stop an existing `npm run dev` process if you want to free port 5678 instead.
 
-If startup fails, run `docker compose ps -a` and `docker compose logs --tail 100 n8n`. Missing bind paths or **Cannot find module 'graphql'** mean you should run `npm ci` and `npm run build` in the same checkout as `compose.yml`, then run `docker compose up -d --force-recreate --wait`. Allow Docker Desktop to share/access the checkout directory if prompted.
+If startup fails, run `docker compose ps -a` and `docker compose logs --tail 100 n8n`. For a missing bind path, run `npm ci` and `npm run build` in the same checkout as `compose.yml`, then run `docker compose up -d --force-recreate --wait`. Allow Docker Desktop to share/access the checkout directory if prompted.
 
-The compiled `dist` directory and the platform-independent `node_modules/graphql` package are mounted **read-only**, with `NODE_PATH` exposing the parser to the container. Mounting only `dist` is insufficient for Phase two. The rest of the checkout, including `.local/`, is not mounted. Installing the package archive normally is a separate supported route: npm then installs its runtime dependency automatically.
+The compiled `dist` directory is mounted **read-only** and includes the bundled GraphQL parser. The rest of the checkout, including `.local/` and `node_modules`, is not mounted. Installing the package archive normally is a separate supported route.
 
 Only the editor's localhost port is published. Secure cookies are disabled solely for local HTTP; this configuration is not suitable for remote access or production. The image's built-in JavaScript runner is sufficient for these examples; a Python-runner warning does not affect the BDP node, and this setup does not provide Python execution or agent sandbox services. Use n8n's documented production hosting, TLS, backups, and external-runner configuration for a shared deployment.

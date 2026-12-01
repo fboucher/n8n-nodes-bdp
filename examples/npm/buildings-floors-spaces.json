@@ -71,7 +71,7 @@
     },
     {
       "parameters": {
-        "content": "## Before running\n\n1. In **each** Building Data Platform node, select your BDP Community OAuth2 API credential and environment.\n2. **List Buildings**: Resource = Building, Operation = List, Scope = All Accessible, Return All = on. You can instead select an organization or site and its ID.\n3. **List Floors**: Resource = Floor, Operation = List, Building = By ID with expression `{{ $json.id }}`, Return All = on.\n4. **List Spaces**: Resource = Space, Operation = List, Scope = In Building, Building = By ID with expression `{{ $json.id }}`, Return All = on.\n\nBoth expressions are already configured and use each preceding building's ID; do not replace them with a fixed ID. Inspect each node's output separately.",
+        "content": "## Before running\n\n1. In **each** Building Data Platform node, select your BDP Community OAuth2 API credential and environment.\n2. **List Buildings**: Resource = Building, Operation = Get Many, Scope = All Accessible, Return All = on. You can instead select an organization or site and its ID.\n3. **List Floors**: Resource = Floor, Operation = Get Many, Building = By ID with expression `{{ $json.id }}`, Return All = on.\n4. **List Spaces**: Resource = Space, Operation = Get Many, Scope = In Building, Building = By ID with expression `{{ $json.id }}`, Return All = on.\n\nBoth expressions are already configured and use each preceding building's ID; do not replace them with a fixed ID. Inspect each node's output separately.",
         "height": 380,
         "width": 740
       },

@@ -45,6 +45,21 @@ function createContext(parameters, responses, inputItems = [{ json: {} }], conti
 	};
 }
 
+test('pagination UI defaults are scanner-compliant without changing legacy missing-limit behavior', async () => {
+	const properties = new Bdp().description.properties;
+	const limits = properties.filter(({ name }) => name === 'limit');
+	assert.equal(limits.length, 8);
+	assert.ok(limits.every(({ default: value }) => value === 50));
+	assert.equal(properties.find(({ name }) => name === 'buildingLimit').default, 100);
+
+	const { context, calls } = createContext(
+		[{ resource: 'device', operation: 'getAll', buildingId: { mode: 'id', value: 'b-1' } }],
+		[{ body: [], headers: {} }],
+	);
+	await new Bdp().execute.call(context);
+	assert.equal(calls[0].qs.take, 100);
+});
+
 function errorWithStatus(statusCode, headers = {}) {
 	const error = new Error('private response body must not leak');
 	error.response = { statusCode, headers, body: 'private response body must not leak' };
@@ -369,7 +384,7 @@ test('Building operations are presented as distinct List, Get, and Historical Va
 	assert.deepEqual(
 		operations.options.map(({ name, value }) => ({ name, value })),
 		[
-			{ name: 'List', value: 'getAll' },
+			{ name: 'Get Many', value: 'getAll' },
 			{ name: 'Get', value: 'getById' },
 			{ name: 'Historical Values', value: 'getHistorical' },
 		],

@@ -18,15 +18,12 @@ export const dataSetOperation: INodeProperties = {
 	type: 'options',
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['dataSet'] } },
-	// Read operations stay first so the existing List default is unchanged.
-	// eslint-disable-next-line n8n-nodes-base/node-param-options-type-unsorted-items
 	options: [
-		// eslint-disable-next-line n8n-nodes-base/node-param-option-name-wrong-for-get-many
-		{ name: 'List', value: 'getAll', action: 'Get many datasets' },
-		{ name: 'Get', value: 'getById', action: 'Get a dataset' },
 		{ name: 'Create', value: 'create', action: 'Create a dataset' },
-		{ name: 'Update', value: 'update', action: 'Update a dataset' },
 		{ name: 'Delete', value: 'delete', action: 'Delete a dataset' },
+		{ name: 'Get', value: 'getById', action: 'Get a dataset' },
+		{ name: 'Get Many', value: 'getAll', action: 'Get many datasets' },
+		{ name: 'Update', value: 'update', action: 'Update a dataset' },
 	],
 	default: 'getAll',
 };
@@ -54,8 +51,7 @@ export const dataSetPaginationProperties: INodeProperties[] = [
 		name: 'limit',
 		type: 'number',
 		typeOptions: { minValue: 1 },
-		// eslint-disable-next-line n8n-nodes-base/node-param-default-wrong-for-limit
-		default: 100,
+		default: 50,
 		displayOptions: { show: { ...listShow, returnAll: [false] } },
 		description: 'Max number of results to return',
 	},

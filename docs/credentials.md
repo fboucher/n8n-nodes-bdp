@@ -34,4 +34,4 @@ After updating this package, restart n8n to reload the compiled credential defin
 
 ## Docker
 
-For Docker development, use the [included Compose setup](docker-compose.md), which mounts both the compiled node and its declared GraphQL parser dependency. If adapting an existing Compose setup, preserve existing `NODE_PATH` entries using the container's `:` separator and recreate the container after changing mounts.
+For Docker development, use the [included Compose setup](docker-compose.md), which mounts the compiled node with its bundled GraphQL parser.

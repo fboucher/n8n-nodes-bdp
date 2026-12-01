@@ -22,7 +22,7 @@ test('Dataset UI uses one-word terminology', () => {
 	);
 	assert.deepEqual(
 		operation.options.map((option) => option.action),
-		['Get many datasets', 'Get a dataset', 'Create a dataset', 'Update a dataset', 'Delete a dataset'],
+		['Create a dataset', 'Delete a dataset', 'Get a dataset', 'Get many datasets', 'Update a dataset'],
 	);
 
 	const scope = properties.find(
@@ -98,7 +98,8 @@ test('Dataset List and Get only send GET requests; writes are separate operation
 	const operationProperty = new Bdp().description.properties.find(
 		(p) => p.name === 'operation' && p.displayOptions?.show?.resource?.includes('dataSet'),
 	);
-	assert.deepEqual(operationProperty.options.map(({ value }) => value), ['getAll', 'getById', 'create', 'update', 'delete']);
+	assert.deepEqual(operationProperty.options.map(({ value }) => value), ['create', 'delete', 'getById', 'getAll', 'update']);
+	assert.equal(operationProperty.default, 'getAll');
 
 	for (const operation of ['patch', 'post', 'put']) {
 		const { context: c, calls: rejected } = createContext([{ resource: 'dataSet', operation }], []);
