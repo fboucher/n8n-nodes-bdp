@@ -5,7 +5,12 @@ import type {
 	IHttpRequestOptions,
 } from 'n8n-workflow';
 import { NodeOperationError, sleep } from 'n8n-workflow';
-import { credentialSecrets, parseGraphqlResponse, prepareGraphqlRequest } from './graphql';
+import {
+	credentialSecrets,
+	parseGraphqlResponse,
+	prepareGraphqlRequest,
+	type GraphqlErrorFactory,
+} from './graphql';
 import { sasTokenProblem } from './ingress';
 import { normalizeWriteResponse, safeWriteFailureMessage, type WriteResult } from './write';
 import {
@@ -271,7 +276,9 @@ export async function requestBdpGraphql(
 	operationName: unknown = '',
 ): Promise<IDataObject> {
 	// Validation is inside the only POST entry point, before credentials or network access.
-	const body = prepareGraphqlRequest(query, variables, operationName);
+	const createError: GraphqlErrorFactory = (message) =>
+		new NodeOperationError(this.getNode(), message);
+	const body = prepareGraphqlRequest(query, variables, operationName, createError);
 	const credentials = await this.getCredentials('bdpOAuth2Api');
 	const response = await authenticatedRequest(this, {
 		method: 'POST',
@@ -281,15 +288,15 @@ export async function requestBdpGraphql(
 		json: true,
 		timeout: 60_000,
 		returnFullResponse: true,
-	}, credentials);
+	}, credentials, READ_POLICY, createError);
 	const contentType = headerValue(response.headers, 'content-type')?.split(';')[0].trim().toLowerCase();
 	if (contentType && !['application/json', 'application/graphql-response+json'].includes(contentType)) {
-		throw new NodeOperationError(this.getNode(), 'BDP returned an unsupported GraphQL content type; only JSON envelopes are supported.');
+		throw createError('BDP returned an unsupported GraphQL content type; only JSON envelopes are supported.');
 	}
 	return parseGraphqlResponse(response.data, [
 		...credentialSecrets(credentials),
 		...credentialSecrets(await this.getCredentials('bdpOAuth2Api')),
-	]);
+	], createError);
 }
 
 interface RequestPolicy {
@@ -311,6 +318,7 @@ async function authenticatedRequest(
 	options: IHttpRequestOptions,
 	graphqlCredentials?: IDataObject,
 	policy: RequestPolicy = READ_POLICY,
+	graphqlErrorFactory?: GraphqlErrorFactory,
 ): Promise<BdpPage> {
 	for (let attempt = 0; ; attempt++) {
 		try {
@@ -326,7 +334,8 @@ async function authenticatedRequest(
 			};
 		} catch (error) {
 			if (graphqlCredentials && error instanceof SyntaxError) {
-				throw new NodeOperationError(context.getNode(), 'BDP returned an invalid JSON GraphQL response.');
+				throw graphqlErrorFactory?.('BDP returned an invalid JSON GraphQL response.') ??
+					new NodeOperationError(context.getNode(), 'BDP returned an invalid JSON GraphQL response.');
 			}
 			if (graphqlCredentials && typeof error === 'object' && error !== null) {
 				const response = (error as { response?: { body?: unknown; data?: unknown } }).response;
@@ -337,7 +346,7 @@ async function authenticatedRequest(
 					parseGraphqlResponse(body, [
 						...credentialSecrets(graphqlCredentials),
 						...credentialSecrets(await context.getCredentials('bdpOAuth2Api')),
-					]);
+					], graphqlErrorFactory ?? ((message) => new NodeOperationError(context.getNode(), message)));
 				}
 			}
 			const status = errorStatus(error);

@@ -19,8 +19,7 @@ export const eventHubOperation: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['eventHub'] } },
 	options: [
-		// eslint-disable-next-line n8n-nodes-base/node-param-option-name-wrong-for-get-many
-		{ name: 'List', value: 'getAll', action: 'Get many event hubs' },
+		{ name: 'Get Many', value: 'getAll', action: 'Get many event hubs' },
 		{ name: 'Get', value: 'getById', action: 'Get a event hub' },
 		{ name: 'Update', value: 'update', action: 'Update an event hub' },
 	],
@@ -50,8 +49,7 @@ export const eventHubPaginationProperties: INodeProperties[] = [
 		name: 'limit',
 		type: 'number',
 		typeOptions: { minValue: 1 },
-		// eslint-disable-next-line n8n-nodes-base/node-param-default-wrong-for-limit
-		default: 100,
+		default: 50,
 		displayOptions: { show: { ...listShow, returnAll: [false] } },
 		description: 'Max number of results to return',
 	},

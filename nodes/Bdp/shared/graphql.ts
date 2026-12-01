@@ -21,26 +21,31 @@ function isJson(value: unknown, ancestors = new Set<object>()): boolean {
 	return valid;
 }
 
+export type GraphqlErrorFactory = (message: string) => Error;
+
 export function prepareGraphqlRequest(
 	query: unknown,
 	variables: unknown,
-	operationName: unknown = '',
+	operationName: unknown,
+	createError: GraphqlErrorFactory,
 ): IDataObject {
 	if (typeof query !== 'string' || !query.trim()) {
-		throw new Error('Query must be a non-empty GraphQL document.');
+		throw createError('Query must be a non-empty GraphQL document.');
 	}
 	if (typeof operationName !== 'string') {
-		throw new Error('Operation Name must be a string.');
+		throw createError('Operation Name must be a string.');
 	}
 	const selectedName = operationName.trim();
 	let document;
 	try {
 		document = parse(query);
 	} catch (error) {
-		if (!(error instanceof GraphQLError)) throw error;
+		if (!(error instanceof GraphQLError)) {
+			throw createError('The GraphQL parser failed unexpectedly.');
+		}
 		const location = error.locations?.[0];
 		// Parser messages can quote source text, including expression-derived secrets.
-		throw new Error(
+		throw createError(
 			`Invalid GraphQL syntax${location ? ` at line ${location.line}, column ${location.column}` : ''}.`,
 		);
 	}
@@ -51,31 +56,31 @@ export function prepareGraphqlRequest(
 	for (const definition of document.definitions) {
 		if (definition.kind === Kind.FRAGMENT_DEFINITION) continue;
 		if (definition.kind !== Kind.OPERATION_DEFINITION) {
-			throw new Error('Only executable query and fragment definitions are supported.');
+			throw createError('Only executable query and fragment definitions are supported.');
 		}
 		if (definition.operation !== OperationTypeNode.QUERY) {
-			throw new Error(
+			throw createError(
 				'Only read-only queries are allowed; mutations and subscriptions are rejected throughout the document.',
 			);
 		}
 		operationCount++;
 		const name = definition.name?.value;
 		if (name) {
-			if (names.has(name)) throw new Error('Duplicate query operation names are not allowed.');
+			if (names.has(name)) throw createError('Duplicate query operation names are not allowed.');
 			names.add(name);
 		} else {
 			anonymous = true;
 		}
 	}
-	if (operationCount === 0) throw new Error('The document must contain a query operation.');
+	if (operationCount === 0) throw createError('The document must contain a query operation.');
 	if (operationCount > 1 && anonymous) {
-		throw new Error('An anonymous query cannot appear alongside another operation.');
+		throw createError('An anonymous query cannot appear alongside another operation.');
 	}
 	if (operationCount > 1 && !selectedName) {
-		throw new Error('Operation Name is required for a document containing multiple queries.');
+		throw createError('Operation Name is required for a document containing multiple queries.');
 	}
 	if (selectedName && !names.has(selectedName)) {
-		throw new Error('Operation Name must identify exactly one named query in the document.');
+		throw createError('Operation Name must identify exactly one named query in the document.');
 	}
 
 	let parsedVariables: unknown = variables;
@@ -83,11 +88,11 @@ export function prepareGraphqlRequest(
 		try {
 			parsedVariables = JSON.parse(variables);
 		} catch {
-			throw new Error('Variables must be valid JSON resolving to an object.');
+			throw createError('Variables must be valid JSON resolving to an object.');
 		}
 	}
 	if (!isObject(parsedVariables) || !isJson(parsedVariables)) {
-		throw new Error('Variables must resolve to a JSON object, not an array, scalar, or null.');
+		throw createError('Variables must resolve to a JSON object, not an array, scalar, or null.');
 	}
 	return {
 		query,
@@ -96,7 +101,11 @@ export function prepareGraphqlRequest(
 	};
 }
 
-export function parseGraphqlResponse(body: unknown, secrets: string[] = []): IDataObject {
+export function parseGraphqlResponse(
+	body: unknown,
+	secrets: string[],
+	createError: GraphqlErrorFactory,
+): IDataObject {
 	if (
 		!isObject(body) ||
 		!isJson(body) ||
@@ -104,7 +113,7 @@ export function parseGraphqlResponse(body: unknown, secrets: string[] = []): IDa
 		('extensions' in body && !isObject(body.extensions)) ||
 		('errors' in body && !Array.isArray(body.errors))
 	) {
-		throw new Error(
+		throw createError(
 			'BDP returned an invalid GraphQL envelope; JSON batch and streaming responses are not supported.',
 		);
 	}
@@ -112,7 +121,7 @@ export function parseGraphqlResponse(body: unknown, secrets: string[] = []): IDa
 		const details = body.errors
 			.map((error: unknown) => {
 				if (!isObject(error) || typeof error.message !== 'string' || !error.message.trim()) {
-					throw new Error('BDP returned a malformed GraphQL error.');
+					throw createError('BDP returned a malformed GraphQL error.');
 				}
 				const safe: Record<string, unknown> = { message: error.message };
 				if (
@@ -153,10 +162,10 @@ export function parseGraphqlResponse(body: unknown, secrets: string[] = []): IDa
 		for (const secret of secrets.filter(Boolean).sort((a, b) => b.length - a.length)) {
 			message = message.split(secret).join('[REDACTED]');
 		}
-		throw new Error(message);
+		throw createError(message);
 	}
 	if (!isObject(body.data)) {
-		throw new Error('BDP returned an invalid GraphQL success envelope; data must be an object.');
+		throw createError('BDP returned an invalid GraphQL success envelope; data must be an object.');
 	}
 	return body as IDataObject;
 }

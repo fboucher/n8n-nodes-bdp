@@ -185,10 +185,8 @@ export const measurementUpdateProperties: INodeProperties[] = [
 	{
 		displayName: 'Value',
 		name: 'batchValue',
-		type: 'number',
+		type: 'string',
 		required: true,
-		// An expression default so each input item supplies its own value.
-		// eslint-disable-next-line n8n-nodes-base/node-param-default-wrong-for-number
 		default: '={{ $json.value }}',
 		displayOptions: { show: updateBatchShow },
 		description:

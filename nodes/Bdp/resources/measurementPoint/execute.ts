@@ -160,8 +160,15 @@ export const measurementBatchUpdate: AggregateExecutor = {
 			}
 			let patch;
 			try {
+				const value = context.getNodeParameter('batchValue', index);
 				patch = buildReplacePatch(
-					[{ path: '/value', value: context.getNodeParameter('batchValue', index) }],
+					[
+						{
+							path: '/value',
+							value:
+								typeof value === 'string' && value.trim() !== '' ? Number(value) : value,
+						},
+					],
 					MEASUREMENT_PATCH,
 				);
 			} catch (error) {
