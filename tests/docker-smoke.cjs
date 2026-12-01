@@ -152,7 +152,7 @@ async function main() {
 				'-e',
 				`const p=require('${installed}/package.json');` +
 					`const g=require('${installed}/dist/nodes/Bdp/shared/graphql.js');` +
-					`g.prepareGraphqlRequest('{ buildings { id } }',{});` +
+					`g.prepareGraphqlRequest('{ buildings { id } }',{},'',m=>new Error(m));` +
 					`console.log(JSON.stringify({node:process.version,package:p.version,graphql:'bundled'}));`,
 			],
 			{ quiet: true },

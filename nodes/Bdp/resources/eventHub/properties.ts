@@ -49,8 +49,7 @@ export const eventHubPaginationProperties: INodeProperties[] = [
 		name: 'limit',
 		type: 'number',
 		typeOptions: { minValue: 1 },
-		// eslint-disable-next-line n8n-nodes-base/node-param-default-wrong-for-limit
-		default: 100,
+		default: 50,
 		displayOptions: { show: { ...listShow, returnAll: [false] } },
 		description: 'Max number of results to return',
 	},

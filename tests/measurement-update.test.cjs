@@ -3,6 +3,7 @@ const test = require('node:test');
 const { Bdp } = require('../dist/nodes/Bdp/Bdp.node.js');
 const { getMeasurementValues } = require('../dist/nodes/Bdp/resources/measurementPoint/listSearch.js');
 const { createContext, errorWithStatus, paths } = require('./helpers.cjs');
+const { Workflow } = require('n8n-workflow');
 
 const ref = (value, mode = 'id') => ({ mode, value });
 const M1 = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
@@ -102,6 +103,56 @@ test('Batch update maps input items to one patches document per device group', a
 	);
 });
 
+test('Batch value expression resolves independently for each input item', async () => {
+	const node = {
+		name: 'BDP',
+		type: 'n8n-nodes-bdp.bdp',
+		typeVersion: 1,
+		position: [0, 0],
+		parameters: {
+			resource: 'measurementValue',
+			operation: 'update',
+			updateMode: 'batch',
+			deviceGroupId: ref('g/1'),
+			batchMeasurementId: '={{ $json.measurementId }}',
+			batchValue: '={{ $json.value }}',
+		},
+	};
+	const workflow = new Workflow({
+		nodes: [node],
+		connections: {},
+		active: false,
+		nodeTypes: { getByNameAndVersion: () => new Bdp() },
+	});
+	const items = [
+		{ json: { measurementId: M1, value: 1.25 } },
+		{ json: { measurementId: M2, value: 0 } },
+	];
+	const { context, calls } = createContext([{}, {}], [ok], items);
+	context.getNode = () => node;
+	context.getNodeParameter = (name, index, fallback, options) => {
+		const rawValue = node.parameters[name] ?? fallback;
+		let value = workflow.expression.getParameterValue(
+			rawValue,
+			null,
+			0,
+			index,
+			node.name,
+			items,
+			'internal',
+			{},
+		);
+		if (options?.extractValue && value && typeof value === 'object') value = value.value;
+		return value;
+	};
+	const [output] = await new Bdp().execute.call(context);
+	assert.deepEqual(
+		calls[0].body.patches.map(({ patch }) => patch[0].value),
+		[1.25, 0],
+	);
+	assert.deepEqual(output.map(({ json }) => json.value), [1.25, 0]);
+});
+
 test('Batch update accepts a 204 response', async () => {
 	const { context } = createContext([batchItem(M1, 1)], [ok]);
 	const [output] = await new Bdp().execute.call(context);
@@ -148,7 +199,7 @@ test('Batch update marks points unconfirmed when a 206 carries no usable details
 test('Batch update validates every ID and value before any request', async () => {
 	for (const [items, message] of [
 		[[batchItem(M1, 1), batchItem('not-a-uuid', 2)], /Input item 2: Measurement ID must be a valid UUID/],
-		[[batchItem(M1, 1), batchItem(M2, '2')], /Input item 2: Value must be a finite number/],
+		[[batchItem(M1, 1), batchItem(M2, 'not-a-number')], /Input item 2: Value must be a finite number/],
 		[[batchItem(M1, NaN)], /Input item 1: Value must be a finite number/],
 		[[batchItem(M1, Infinity)], /finite number/],
 		[[batchItem(M1, undefined)], /value is required|finite number/],
@@ -166,6 +217,12 @@ test('Batch update validates every ID and value before any request', async () =>
 		assert.equal(calls.length, 0);
 		assert.equal(credentialLookups, 0);
 	}
+});
+
+test('Batch update accepts a numeric value from its string-typed expression field', async () => {
+	const { context, calls } = createContext([batchItem(M1, '12.5')], [ok]);
+	await new Bdp().execute.call(context);
+	assert.equal(calls[0].body.patches[0].patch[0].value, 12.5);
 });
 
 test('Batch update with continue on fail returns one error item', async () => {
@@ -243,6 +300,9 @@ test('Update properties are shown only for Update and keep the write warning', (
 	assert.ok(forUpdate.some((p) => p.name === 'updateWarning' && /physical equipment/.test(p.displayName)));
 	assert.ok(forUpdate.some((p) => p.name === 'updateMode'));
 	assert.ok(forUpdate.some((p) => p.name === 'writeableOnly'));
+	const batchValue = forUpdate.find((p) => p.name === 'batchValue');
+	assert.equal(batchValue.type, 'string');
+	assert.equal(batchValue.default, '={{ $json.value }}');
 	// The existing Get/Historical selector is untouched.
 	const getLocator = properties.find((p) => p.name === 'measurementId' && p.displayOptions?.show?.operation?.includes('getById'));
 	assert.deepEqual(getLocator.displayOptions.show.operation, ['getById', 'getHistorical']);

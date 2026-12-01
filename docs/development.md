@@ -55,7 +55,7 @@ npm run test:docker
 
 The package archive contains compiled node/credential code, the bundled GraphQL parser and its license notice, theme assets, public documentation, and synthetic workflows. Private `.local/` documentation, schemas, credentials, development inputs, and customer data are excluded from both Git and the archive.
 
-The project lint configuration targets self-hosted n8n. The n8n community-package scanner performs additional checks for verified nodes.
+The project lint configuration targets self-hosted n8n. The n8n community-package scanner performs additional checks for verified nodes. A local `npx @n8n/scan-community-package .` run checks source and package static analysis, but skips npm provenance and attested-source checks; those and n8n's acceptance of bundled GraphQL code remain to be confirmed after publication and review.
 
 Publication goes through `npm run release` and the tag-triggered GitHub Actions workflow after maintainer approval. The npm package name is a proposed identity; maintainers must approve the package owner and publishing configuration before the first release.
 
