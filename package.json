@@ -1,9 +1,9 @@
 {
-	"name": "n8n-nodes-bdp-beta",
-	"version": "0.3.0",
-	"description": "Beta version of the official EcoStruxure Building Data Platform nodes for n8n",
+	"name": "@schneiderelectricbuildings/n8n-nodes-bdp",
+	"version": "0.4.0",
+	"description": "The official EcoStruxure Building Data Platform nodes for n8n",
 	"license": "MIT",
-	"homepage": "https://github.com/fboucher/n8n-nodes-bdp#readme",
+	"homepage": "https://github.com/SchneiderElectricBuildings/n8n-nodes-bdp#readme",
 	"keywords": [
 		"n8n-community-node-package",
 		"n8n",
@@ -16,18 +16,18 @@
 		"building-automation"
 	],
 	"author": {
-		"name": "Frank Boucher",
+		"name": "Schneider Electric Buildings",
 		"email": "frank.boucher@se.com"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/fboucher/n8n-nodes-bdp.git"
+		"url": "https://github.com/SchneiderElectricBuildings/n8n-nodes-bdp.git"
 	},
 	"publishConfig": {
 		"access": "public"
 	},
 	"bugs": {
-		"url": "https://github.com/fboucher/n8n-nodes-bdp/issues"
+		"url": "https://github.com/SchneiderElectricBuildings/n8n-nodes-bdp/issues"
 	},
 	"scripts": {
 		"build": "n8n-node build && esbuild nodes/Bdp/shared/graphql.ts --bundle --platform=node --format=cjs --target=node22 --main-fields=module,main --define:globalThis.process=false --minify-syntax --sourcemap --legal-comments=inline --outfile=dist/nodes/Bdp/shared/graphql.js",
