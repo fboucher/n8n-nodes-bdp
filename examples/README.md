@@ -3,7 +3,7 @@
 Choose the folder that matches how you loaded the Building Data Platform node:
 
 - **[local](local/)**: use with the [local Docker Compose setup](../docs/docker-compose.md). The node is loaded from this checkout; no published npm package is needed.
-- **[npm](npm/)**: use when the `n8n-nodes-bdp` community package is installed in n8n. The package must first be available to install.
+- **[npm](npm/)**: use when the `@schneiderelectricbuildings/n8n-nodes-bdp` community package is installed in n8n. The package must first be available to install.
 
 The folders contain the same workflows:
 

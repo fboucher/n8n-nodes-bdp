@@ -4,10 +4,10 @@ The included [`compose.yml`](../compose.yml) runs a standalone n8n **2.44.4** in
 
 1. Install Git, **Node.js 24 or later with npm**, and **Docker Desktop with Linux containers** (or Docker Engine with the Compose v2 plugin on Linux). Start Docker before continuing.
 
-2. Clone `dev`, install the locked dependencies, build, and start n8n. These commands work in PowerShell, macOS, and Linux terminals:
+2. Clone `main`, install the locked dependencies, build, and start n8n. These commands work in PowerShell, macOS, and Linux terminals:
 
    ```sh
-   git clone --branch dev https://github.com/fboucher/n8n-nodes-bdp.git
+   git clone --branch main https://github.com/SchneiderElectricBuildings/n8n-nodes-bdp.git
    cd n8n-nodes-bdp
    npm ci
    npm run build

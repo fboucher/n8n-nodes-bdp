@@ -8,7 +8,7 @@ The official Schneider Electric EcoStruxure **Building Data Platform (BDP)** com
 
 ## Installation
 
-Follow the [n8n community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) and install `n8n-nodes-bdp`.
+Follow the [n8n community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) and install `@schneiderelectricbuildings/n8n-nodes-bdp`.
 
 To try the node locally without installing the npm package, use the [Docker Compose setup](docs/docker-compose.md).
 
@@ -55,7 +55,7 @@ Import an [example workflow](examples/README.md) to list buildings, floors, and 
 
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 - BDP API references: [REST](https://exchange.se.com/devportal/?api=bdp-api-spec-v3-bundle&id=122362), [GraphQL](https://exchange.se.com/devportal/?api=bdp-graphql-api-spec-v1&id=122362), and [Telemetry Ingress](https://exchange.se.com/devportal/?api=bdp-ingress-api-spec-v1-bundle&id=894350)
-- [Report an issue](https://github.com/fboucher/n8n-nodes-bdp/issues)
+- [Report an issue](https://github.com/SchneiderElectricBuildings/n8n-nodes-bdp/issues)
 - [Schneider Electric Community Developer Forum](https://community.se.com/t5/EcoStruxure-Foresight-Developer/bd-p/ecostruxure-foresight-developer-forum)
 
 ## License

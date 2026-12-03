@@ -9,4 +9,4 @@
 
 For Docker-specific issues, see [Docker Compose troubleshooting](docker-compose.md#ports-and-startup-troubleshooting).
 
-BDP access, tenant configuration, and API permissions are the responsibility of your administrator. Report node issues in [the repository](https://github.com/fboucher/n8n-nodes-bdp/issues).
+BDP access, tenant configuration, and API permissions are the responsibility of your administrator. Report node issues in [the repository](https://github.com/SchneiderElectricBuildings/n8n-nodes-bdp/issues).
